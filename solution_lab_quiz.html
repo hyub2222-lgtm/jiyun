@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>말랑말랑 용해와 용액 탐구실 - 5학년 과학 퀴즈</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        },
+                        lab: {
+                            purple: '#8b5cf6',
+                            pink: '#ec4899',
+                            mint: '#10b981',
+                            amber: '#f59e0b',
+                            bg: '#f8fafc'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                        cute: ['Fredoka', 'Noto Sans KR', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 50%, #fce7f3 100%);
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 40px -15px rgba(14, 165, 233, 0.15);
+        }
+
+        .bubble-bg {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56,189,248,0.25) 0%, rgba(255,255,255,0) 70%);
+            animation: float 8s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .btn-bounce {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-bounce:hover {
+            transform: translateY(-3px) scale(1.02);
+        }
+        .btn-bounce:active {
+            transform: translateY(1px) scale(0.98);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 relative overflow-x-hidden selection:bg-brand-200">
+
+    <!-- Background Decorative Floating Bubbles -->
+    <div class="bubble-bg w-72 h-72 -top-10 -left-10" style="animation-delay: 0s;"></div>
+    <div class="bubble-bg w-96 h-96 top-1/2 -right-20" style="animation-delay: 2s;"></div>
+    <div class="bubble-bg w-64 h-64 -bottom-10 left-1/3" style="animation-delay: 4s;"></div>
+
+    <header class="w-full max-w-3xl mx-auto px-4 pt-6 pb-2 flex items-center justify-between z-10">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-500 to-sky-300 text-white flex items-center justify-center shadow-lg shadow-brand-500/30 text-xl font-bold">
+                <i class="fa-solid fa-flask-vial"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg md:text-xl text-slate-800 leading-tight">말랑말랑 용액 탐구실</h1>
+                <p class="text-xs text-slate-500 font-medium">2022 개정 초등 5학년 과학 퀴즈</p>
+            </div>
+        </div>
+
+        <button onclick="toggleSound()" id="soundToggleBtn" class="px-3.5 py-2 rounded-xl glass-card text-slate-600 hover:text-brand-600 font-semibold text-sm flex items-center gap-2 border border-white/80 shadow-sm btn-bounce">
+            <i id="soundIcon" class="fa-solid fa-volume-high text-brand-500"></i>
+            <span id="soundText" class="hidden sm:inline">소리 켜짐</span>
+        </button>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-4 flex flex-col justify-center z-10">
+
+        <div id="startScreen" class="glass-card rounded-3xl p-6 md:p-10 text-center animate-pop">
+            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-sky-100 text-brand-500 mb-6 shadow-inner">
+                <i class="fa-solid fa-vial-circle-check text-5xl"></i>
+            </div>
+            
+            <span class="inline-block px-3 py-1 bg-brand-100 text-brand-700 font-bold text-xs rounded-full mb-3">
+                🔬 초등 5학년 과학 퀴즈
+            </span>
+            <h2 class="text-2xl md:text-3xl font-black text-slate-800 mb-4 leading-tight">
+                용해와 용액의 비밀을<br class="sm:hidden"> 찾아라!
+            </h2>
+            <p class="text-slate-600 text-sm md:text-base max-w-md mx-auto mb-8 leading-relaxed">
+                설탕은 어디로 사라졌을까? 물의 온도와 진하기의 비밀까지!<br>
+                재미있는 10가지 신나는 실험 탐구 문제에 도전해 보세요.
+            </p>
+
+            <div class="grid grid-cols-3 gap-3 max-w-sm mx-auto mb-8 text-center text-xs text-slate-600 font-medium">
+                <div class="p-3 bg-white/60 rounded-2xl border border-slate-100">
+                    <div class="text-brand-500 font-bold text-lg mb-0.5">10문항</div>
+                    <span>알찬 탐구</span>
+                </div>
+                <div class="p-3 bg-white/60 rounded-2xl border border-slate-100">
+                    <div class="text-purple-500 font-bold text-lg mb-0.5">효과음</div>
+                    <span>통쾌한 반응</span>
+                </div>
+                <div class="p-3 bg-white/60 rounded-2xl border border-slate-100">
+                    <div class="text-emerald-500 font-bold text-lg mb-0.5">오답노트</div>
+                    <span>완벽한 복습</span>
+                </div>
+            </div>
+
+            <button onclick="startQuiz()" class="w-full max-w-sm py-4 bg-gradient-to-r from-brand-500 to-sky-400 text-white font-extrabold text-lg rounded-2xl shadow-lg shadow-brand-500/30 hover:shadow-brand-500/50 btn-bounce flex items-center justify-center gap-2 mx-auto">
+                <span>실험 시작하기</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <div id="quizScreen" class="hidden glass-card rounded-3xl p-5 md:p-8 animate-pop">
+            
+            <!-- Top Progress & Score Header -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between text-xs md:text-sm font-bold text-slate-500 mb-2">
+                    <div class="flex items-center gap-2">
+                        <span id="questionCategory" class="px-2.5 py-1 bg-brand-100 text-brand-700 rounded-lg text-xs font-extrabold">개념 탐구</span>
+                        <span>문제 <strong id="currentQNum" class="text-brand-600 text-base">1</strong> / 10</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-1 text-amber-500">
+                            <i class="fa-solid fa-fire"></i>
+                            <span id="streakCount">0</span> 콤보
+                        </div>
+                        <div class="text-slate-700">
+                            점수 <span id="scoreDisplay" class="text-brand-600 font-extrabold text-base">0</span>점
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-200/80 h-3 rounded-full overflow-hidden p-0.5">
+                    <div id="progressBar" class="bg-gradient-to-r from-brand-400 to-sky-500 h-full rounded-full transition-all duration-300 w-0"></div>
+                </div>
+            </div>
+
+            <!-- Question Area -->
+            <div class="mb-6">
+                <!-- Experiment Graphic Illustration Container -->
+                <div id="experimentImageContainer" class="mb-4 flex justify-center items-center bg-sky-50/80 border border-sky-100 rounded-2xl p-3 shadow-inner min-h-[150px] transition-all duration-300">
+                    <!-- Dynamic SVG Illustration -->
+                </div>
+
+                <h3 id="questionText" class="text-lg md:text-xl font-black text-slate-800 leading-snug mb-3">
+                    질문이 들어가는 자리입니다.
+                </h3>
+                
+                <!-- Hint Trigger -->
+                <div id="hintBox" class="hidden">
+                    <button onclick="toggleHint()" class="inline-flex items-center gap-1.5 text-xs text-amber-600 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-xl font-medium hover:bg-amber-100 transition-colors">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span>말랑 박사의 힌트 보기</span>
+                    </button>
+                    <div id="hintContent" class="hidden mt-2 p-3 bg-amber-50/90 border border-amber-200 text-amber-900 text-xs rounded-xl leading-relaxed">
+                        💡 <span id="hintText">힌트 내용</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Options Area -->
+            <div id="optionsContainer" class="grid grid-cols-1 gap-3 mb-6">
+                <!-- Dynamic options generated by JS -->
+            </div>
+
+            <!-- Feedback & Explanation Box -->
+            <div id="feedbackBox" class="hidden rounded-2xl p-4 mb-5 animate-pop">
+                <div id="feedbackTitle" class="font-bold text-base mb-1 flex items-center gap-2"></div>
+                <div id="explanationText" class="text-xs md:text-sm text-slate-700 leading-relaxed"></div>
+            </div>
+
+            <!-- Next Button -->
+            <div class="flex justify-end">
+                <button id="nextBtn" onclick="nextQuestion()" class="hidden px-6 py-3 bg-slate-800 text-white font-bold text-sm md:text-base rounded-xl shadow-md hover:bg-slate-700 btn-bounce flex items-center gap-2">
+                    <span>다음 문제</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="resultScreen" class="hidden glass-card rounded-3xl p-6 md:p-10 text-center animate-pop">
+            <div id="resultEmoji" class="text-6xl mb-3">🏆</div>
+            <h2 id="resultTitle" class="text-2xl md:text-3xl font-black text-slate-800 mb-1">탐구 완료!</h2>
+            <p id="resultSubtitle" class="text-sm text-slate-500 mb-6">최종 성적표가 도착했습니다.</p>
+
+            <!-- Star Rating Display -->
+            <div id="starRating" class="flex justify-center gap-2 mb-6">
+                <!-- Stars added dynamically -->
+            </div>
+
+            <!-- Score Cards Container -->
+            <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto mb-8">
+                <div class="bg-white/80 p-4 rounded-2xl border border-slate-100 text-center">
+                    <span class="text-xs text-slate-400 font-bold block mb-1">맞힌 문제</span>
+                    <span class="text-2xl font-black text-emerald-500"><span id="correctCount">0</span> <small class="text-xs text-slate-500 font-normal">/ 10개</small></span>
+                </div>
+                <div class="bg-white/80 p-4 rounded-2xl border border-slate-100 text-center">
+                    <span class="text-xs text-slate-400 font-bold block mb-1">탐구 점수</span>
+                    <span class="text-2xl font-black text-brand-600"><span id="finalScore">0</span> <small class="text-xs text-slate-500 font-normal">점</small></span>
+                </div>
+            </div>
+
+            <!-- Review Notes Accordion -->
+            <div class="max-w-md mx-auto mb-8 text-left">
+                <button onclick="toggleReviewModal()" class="w-full p-4 bg-white/90 border border-slate-200/80 rounded-2xl flex items-center justify-between text-slate-700 font-bold text-sm hover:bg-slate-50 btn-bounce shadow-sm">
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-book-open text-brand-500"></i>
+                        <span>탐구 노브 오답노트 (전체 10문항)</span>
+                    </span>
+                    <i id="reviewChevron" class="fa-solid fa-chevron-down text-slate-400"></i>
+                </button>
+                <div id="reviewContainer" class="hidden mt-3 space-y-3 max-h-80 overflow-y-auto pr-1">
+                    <!-- Dynamic review list generated by JS -->
+                </div>
+            </div>
+
+            <!-- Restart Button -->
+            <button onclick="resetQuiz()" class="w-full max-w-sm py-4 bg-gradient-to-r from-brand-500 to-sky-400 text-white font-extrabold text-lg rounded-2xl shadow-lg shadow-brand-500/30 hover:shadow-brand-500/50 btn-bounce flex items-center justify-center gap-2 mx-auto">
+                <i class="fa-solid fa-rotate-right"></i>
+                <span>다시 도전하기</span>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full text-center py-4 text-xs text-slate-400 z-10">
+        2022 개정 교육과정 초등학교 5학년 과학교과 기반 | 말랑말랑 용액 탐구실
+    </footer>
+
+    <script>
+        /* Web Audio API Synthesizer for rich audio feedback */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+
+                if (type === 'correct') {
+                    // Bright ascending 4-note chime
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    notes.forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                        gain.gain.setValueAtTime(0.18, now + i * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.3);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + i * 0.08);
+                        osc.stop(now + i * 0.08 + 0.3);
+                    });
+                } else if (type === 'wrong') {
+                    // Sad double buzz
+                    [220, 175].forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.15);
+                        gain.gain.setValueAtTime(0.15, now + i * 0.15);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.15 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + i * 0.15);
+                        osc.stop(now + i * 0.15 + 0.25);
+                    });
+                } else if (type === 'click') {
+                    // Soft pop click
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    osc.frequency.exponentialRampToValueAtTime(200, now + 0.06);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'hover') {
+                    // Very light hover tick
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(800, now);
+                    gain.gain.setValueAtTime(0.02, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.03);
+                } else if (type === 'complete') {
+                    // Fanfare victory tune
+                    const melody = [523.25, 659.25, 783.99, 1046.50, 880, 1046.50];
+                    melody.forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.11);
+                        gain.gain.setValueAtTime(0.2, now + i * 0.11);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.4);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + i * 0.11);
+                        osc.stop(now + i * 0.11 + 0.4);
+                    });
+                }
+            } catch (e) {
+                console.log('Audio error:', e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const text = document.getElementById('soundText');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-brand-500';
+                text.innerText = '소리 켜짐';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+                text.innerText = '소리 끔';
+            }
+        }
+
+        const quizData = [
+            {
+                id: 1,
+                category: "용어 구분",
+                type: "mcq",
+                question: "물에 설탕을 넣고 저었을 때 설탕을 녹이는 물처럼 '다른 물질을 녹이는 물질'을 무엇이라고 할까요?",
+                hint: "녹는 물질은 '용질', 녹이는 물질은 '용매'예요!",
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[220px] h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg"><rect x="70" y="35" width="100" height="90" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="4"/><rect x="74" y="65" width="92" height="56" rx="4" fill="#38bdf8" opacity="0.6"/><circle cx="90" cy="85" r="3" fill="#ffffff" opacity="0.8"/><circle cx="140" cy="95" r="4" fill="#ffffff" opacity="0.8"/><rect x="110" y="20" width="16" height="16" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" transform="rotate(15 110 20)"/><rect x="135" y="42" width="14" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" transform="rotate(-10 135 42)"/><path d="M 60 10 C 90 40 105 75 115 80" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="10" y="70" width="55" height="22" rx="6" fill="#0284c7"/><text x="37" y="85" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">용매(물)</text><path d="M 65 81 L 72 81" stroke="#0284c7" stroke-width="2" stroke-dasharray="2 2"/><rect x="175" y="20" width="60" height="22" rx="6" fill="#8b5cf6"/><text x="205" y="35" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">용질(설탕)</text><path d="M 175 31 L 155 35" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="2 2"/></svg>`,
+                options: [
+                    { text: "용매", isCorrect: true },
+                    { text: "용질", isCorrect: false },
+                    { text: "용액", isCorrect: false },
+                    { text: "용해", isCorrect: false }
+                ],
+                explanation: "다른 물질을 녹이는 물질을 **용매**(예: 물), 녹는 물질을 **용질**(예: 설탕), 녹는 현상을 **용해**, 만들어진 투명한 물을 **용액**이라고 합니다."
+            },
+            {
+                id: 2,
+                category: "질량 보존",
+                type: "ox",
+                question: "물 100g에 소금 15g을 완전히 용해하여 소금물을 만들었습니다. 이때 소금물의 무게는 115g이다.",
+                hint: "소금이 눈에 보이지 않게 녹아도 소금 알갱이가 어디로 사라진 것은 아니예요!",
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[220px] h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg"><rect x="40" y="90" width="160" height="35" rx="8" fill="#334155"/><rect x="50" y="100" width="140" height="18" rx="4" fill="#0f172a"/><text x="120" y="114" fill="#4ade80" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">115.0 g</text><rect x="60" y="82" width="120" height="10" rx="3" fill="#94a3b8"/><rect x="80" y="20" width="80" height="63" rx="6" fill="#f0f9ff" opacity="0.9" stroke="#0369a1" stroke-width="3"/><rect x="83" y="38" width="74" height="42" rx="3" fill="#7dd3fc" opacity="0.6"/><circle cx="105" cy="55" r="2" fill="#ffffff"/><circle cx="130" cy="65" r="2.5" fill="#ffffff"/><rect x="30" y="0" width="180" height="20" rx="10" fill="#f59e0b"/><text x="120" y="14" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">⚖️ 물 100g + 소금 15g = 115g</text></svg>`,
+                options: [
+                    { text: "O (맞다)", isCorrect: true },
+                    { text: "X (틀리다)", isCorrect: false }
+                ],
+                explanation: "용질이 용매에 완벽히 용해되어 눈에 보이지 않아도 알갱이는 그대로 존재하므로 **용해 전과 후의 전체 무게는 보존**(100g + 15g = 115g)됩니다."
+            },
+            {
+                id: 3,
+                category: "용액 구분",
+                type: "mcq",
+                question: "다음 보기 중 과학에서 말하는 진짜 '용액'인 것은 어느 것일까요?",
+                hint: "시간이 지나도 가라앉지 않고, 투명하게 골고루 섞인 것을 찾아보세요!",
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[220px] h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg"><g transform="translate(25, 10)"><rect x="10" y="15" width="70" height="85" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="3"/><rect x="13" y="35" width="64" height="62" rx="4" fill="#38bdf8" opacity="0.4"/><text x="45" y="112" fill="#0369a1" font-size="10" font-weight="bold" text-anchor="middle">소금물 (용액⭕)</text><path d="M 30 50 L 40 62 L 60 40" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><g transform="translate(135, 10)"><rect x="10" y="15" width="70" height="85" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><rect x="13" y="35" width="64" height="62" rx="4" fill="#d97706" opacity="0.3"/><rect x="13" y="80" width="64" height="17" rx="2" fill="#b45309"/><circle cx="25" cy="55" r="3" fill="#78350f"/><circle cx="50" cy="65" r="4" fill="#78350f"/><circle cx="35" cy="45" r="2.5" fill="#78350f"/><text x="45" y="112" fill="#b45309" font-size="10" font-weight="bold" text-anchor="middle">흙탕물 (용액❌)</text><path d="M 33 42 L 57 62 M 57 42 L 33 62" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/></g></svg>`,
+                options: [
+                    { text: "맑은 소금물", isCorrect: true },
+                    { text: "뿌연 흙탕물", isCorrect: false },
+                    { text: "흰색 우유", isCorrect: false },
+                    { text: "미숫가루 탄 물", isCorrect: false }
+                ],
+                explanation: "흙탕물, 우유, 미숫가루 물은 알갱이가 녹지 않고 떠있거나 시간이 지나면 바닥에 가라앉으므로 용액이 아닙니다. 완전히 투명한 **소금물**이 진짜 용액입니다."
+            },
+            {
+                id: 4,
+                category: "용액의 특징",
+                type: "ox",
+                question: "잘 만든 설탕물의 위쪽 물을 스포이트로 떠먹으면, 아래쪽 물보다 훨씬 덜 달다.",
+                hint: "완전한 용액은 어느 부분이나 진하기가 일정할까요?",
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[220px] h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg"><rect x="75" y="20" width="90" height="100" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="4"/><rect x="79" y="45" width="82" height="71" rx="4" fill="#a855f7" opacity="0.5"/><circle cx="95" cy="55" r="3" fill="#6b21a8"/><circle cx="120" cy="58" r="3" fill="#6b21a8"/><circle cx="145" cy="55" r="3" fill="#6b21a8"/><circle cx="100" cy="80" r="3" fill="#6b21a8"/><circle cx="130" cy="82" r="3" fill="#6b21a8"/><circle cx="92" cy="100" r="3" fill="#6b21a8"/><circle cx="122" cy="102" r="3" fill="#6b21a8"/><circle cx="148" cy="98" r="3" fill="#6b21a8"/><rect x="10" y="10" width="60" height="20" rx="6" fill="#f59e0b"/><text x="40" y="24" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">위쪽 = 달콤</text><path d="M 60 25 L 78 40" stroke="#f59e0b" stroke-width="2" stroke-dasharray="2 2"/><rect x="170" y="105" width="60" height="20" rx="6" fill="#f59e0b"/><text x="200" y="119" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">아래쪽 = 똑같이 달콤</text><path d="M 160 95 L 170 110" stroke="#f59e0b" stroke-width="2" stroke-dasharray="2 2"/></svg>`,
+                options: [
+                    { text: "O (맞다)", isCorrect: false },
+                    { text: "X (틀리다)", isCorrect: true }
+                ],
+                explanation: "용액은 용질 알갱이가 어느 부분에나 골고루 퍼져 있으므로 **위쪽이나 아래쪽이나 맛, 색깔, 진하기가 모두 동일**합니다."
+            },
+            {
+                id: 5,
+                category: "용해 속도",
+                type: "mcq",
+                question: "알약 형태의 굵은 덩어리 설탕을 물에 '가장 빠르게' 녹이는 방법의 조합으로 옳은 것은?",
+                hint: "온도, 저어주기, 알갱이 크기를 생각해보세요!",
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[220px] h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg"><rect x="60" y="115" width="120" height="15" rx="4" fill="#ef4444"/><path d="M 85 112 Q 80 105 85 98 T 85 90" stroke="#f87171" stroke-width="2.5" fill="none"/><path d="M 120 112 Q 115 105 120 98 T 120 90" stroke="#f87171" stroke-width="2.5" fill="none"/><path d="M 155 112 Q 150 105 155 98 T 155 90" stroke="#f87171" stroke-width="2.5" fill="none"/><rect x="75" y="25" width="90" height="85" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="3"/><rect x="78" y="45" width="84" height="62" rx="3" fill="#38bdf8" opacity="0.5"/><path d="M 120 30 Q 140 60 120 85 T 120 100" stroke="#0284c7" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="100" cy="65" r="1.5" fill="#ffffff"/><circle cx="108" cy="72" r="1.5" fill="#ffffff"/><circle cx="132" cy="68" r="1.5" fill="#ffffff"/><rect x="5" y="15" width="62" height="18" rx="5" fill="#dc2626"/><text x="36" y="28" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">🔥 따뜻한 물</text><rect x="5" y="38" width="62" height="18" rx="5" fill="#2563eb"/><text x="36" y="51" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">✨ 가루 만들기</text><rect x="5" y="61" width="62" height="18" rx="5" fill="#059669"/><text x="36" y="74" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">🌀 빨리 젓기</text></svg>`,
+                options: [
+                    { text: "따뜻한 물 사용 + 빻아서 가루로 만듦 + 빨리 젓기", isCorrect: true },
+                    { text: "차가운 물 사용 + 덩어리 그대로 + 가만히 두기", isCorrect: false },
+                    { text: "따뜻한 물 사용 + 덩어리 그대로 + 가만히 두기", isCorrect: false },
+                    { text: "차가운 물 사용 + 빻아서 가루로 만듦 + 빨리 젓기", isCorrect: false }
+                ],
+                explanation: "용해 속도를 높이려면 **① 따뜻한 물 사용, ② 가루로 잘게 부수기, ③ 빠르게 저어주기**를 동시에 수행할 때 가장 빠릅니다."
+            },
+            {
+                id: 6,
+                category: "진하기 탐구",
+                type: "mcq",
+                question: "진한 소금물과 묽은 소금물에 각각 방울토마토를 넣었을 때 일어나는 현상으로 옳은 것은?",
+                hint: "용액의 진하기가 진할수록 무거운 물체를 더 잘 떠오르게 해요!",
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[220px] h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg"><g transform="translate(20, 10)"><rect x="10" y="15" width="75" height="90" rx="6" fill="#f0f9ff" stroke="#38bdf8" stroke-width="3"/><rect x="13" y="35" width="69" height="67" rx="3" fill="#bae6fd" opacity="0.4"/><circle cx="47" cy="88" r="12" fill="#ef4444"/><path d="M 47 74 L 45 78 M 47 74 L 50 77" stroke="#16a34a" stroke-width="2.5"/><text x="47" y="118" fill="#64748b" font-size="9" font-weight="bold" text-anchor="middle">묽은 소금물 (가라앉음)</text></g><g transform="translate(130, 10)"><rect x="10" y="15" width="75" height="90" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="3"/><rect x="13" y="35" width="69" height="67" rx="3" fill="#0284c7" opacity="0.3"/><circle cx="47" cy="48" r="12" fill="#ef4444"/><path d="M 47 34 L 45 38 M 47 34 L 50 37" stroke="#16a34a" stroke-width="2.5"/><path d="M 47 70 L 47 58 M 43 62 L 47 58 L 51 62" stroke="#10b981" stroke-width="3" stroke-linecap="round" fill="none"/><text x="47" y="118" fill="#0369a1" font-size="9" font-weight="bold" text-anchor="middle">진한 소금물 (높이 뜸!)</text></g></svg>`,
+                options: [
+                    { text: "진한 소금물에서 방울토마토가 더 높이 떠오른다.", isCorrect: true },
+                    { text: "묽은 소금물에서 방울토마토가 더 높이 떠오른다.", isCorrect: false },
+                    { text: "두 소금물 모두 완전히 바닥에 가라앉는다.", isCorrect: false },
+                    { text: "소금물 양이 많은 쪽에서 가라앉는다.", isCorrect: false }
+                ],
+                explanation: "용액의 **진하기가 진할수록** 부력이 커져서 방울토마토나 메추리알 같은 물체가 위로 더 잘 떠오릅니다."
+            },
+            {
+                id: 7,
+                category: "진하기 측정",
+                type: "mcq",
+                question: "투명해서 눈으로 진하기를 알 수 없는 두 백반 용액의 진하기를 비교하는 도구로 적절한 것은?",
+                hint: "빨대 아래쪽에 고무찰흙을 붙여 만든 유용한 탐구 도구가 있어요!",
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[220px] h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg"><rect x="70" y="20" width="100" height="100" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="3"/><rect x="74" y="45" width="92" height="72" rx="4" fill="#38bdf8" opacity="0.4"/><g transform="translate(110, 25)"><rect x="8" y="0" width="10" height="70" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/><line x1="8" y1="15" x2="18" y2="15" stroke="#ef4444" stroke-width="2"/><line x1="8" y1="30" x2="18" y2="30" stroke="#ef4444" stroke-width="2"/><line x1="8" y1="45" x2="18" y2="45" stroke="#ef4444" stroke-width="2"/><circle cx="13" cy="72" r="10" fill="#78350f"/></g><path d="M 160 50 L 140 50 M 155 46 L 160 50 L 155 54" stroke="#8b5cf6" stroke-width="2.5" fill="none"/><rect x="162" y="40" width="72" height="22" rx="6" fill="#8b5cf6"/><text x="198" y="55" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">진하기 확인 빨대</text></svg>`,
+                options: [
+                    { text: "플라스틱 수평대 (진하기 확인 빨대)", isCorrect: true },
+                    { text: "돋보기", isCorrect: false },
+                    { text: "거름종이와 깔때기", isCorrect: false },
+                    { text: "증발 접시", isCorrect: false }
+                ],
+                explanation: "빨대에 고무찰흙을 붙여 만든 **플라스틱 수평대(진하기 확인 빨대)**를 넣으면, 진한 용액일수록 수평대가 더 위로 높이 떠오릅니다."
+            },
+            {
+                id: 8,
+                category: "온도와 결정",
+                type: "mcq",
+                question: "따뜻한 물에 백반을 가득 녹인 백반 용액을 차가운 얼음물에 넣어 식히면 어떤 멋진 변화가 관찰될까요?",
+                hint: "온도가 낮아지면 물에 녹을 수 있는 용질의 양이 줄어들어요!",
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[220px] h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg"><ellipse cx="120" cy="110" rx="90" ry="20" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/><path d="M 30 110 Q 30 130 120 130 Q 210 130 210 110" fill="#bae6fd" opacity="0.6"/><rect x="45" y="105" width="16" height="12" rx="2" fill="#ffffff" stroke="#93c5fd"/><rect x="175" y="108" width="18" height="12" rx="2" fill="#ffffff" stroke="#93c5fd"/><rect x="75" y="20" width="90" height="90" rx="6" fill="#ffffff" opacity="0.95" stroke="#0369a1" stroke-width="3"/><rect x="78" y="40" width="84" height="67" rx="3" fill="#818cf8" opacity="0.4"/><polygon points="100,102 108,90 116,102 108,107" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/><polygon points="115,102 123,85 131,102 123,107" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/><polygon points="130,102 136,92 142,102 136,106" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/><rect x="60" y="2" width="120" height="18" rx="9" fill="#4f46e5"/><text x="120" y="14" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">❄️ 식으면 결정이 석출돼요!</text></svg>`,
+                options: [
+                    { text: "녹았던 백반이 다시 반짝이는 결정 알갱이로 생겨난다.", isCorrect: true },
+                    { text: "물이 완전히 증발하여 기체가 된다.", isCorrect: false },
+                    { text: "백반 용액이 검은색으로 변한다.", isCorrect: false },
+                    { text: "아무런 변화도 일어나지 않는다.", isCorrect: false }
+                ],
+                explanation: "물의 온도가 낮아지면 녹을 수 있는 용질의 양이 줄어들기 때문에, 녹아 있던 용질이 **예쁜 백반 결정(알갱이)** 형태로 다시 바닥에 석출됩니다."
+            },
+            {
+                id: 9,
+                category: "용해 한계",
+                type: "ox",
+                question: "바닥에 소금이 남아 더 이상 녹지 않는 소금물에 소금을 더 녹이고 싶다면 물을 더 넣거나 온도를 높이면 된다.",
+                hint: "용매의 양을 늘리거나 따뜻하게 만들면 더 많이 녹을까요?",
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[220px] h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg"><rect x="75" y="30" width="90" height="90" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="3"/><rect x="78" y="55" width="84" height="62" rx="3" fill="#38bdf8" opacity="0.4"/><path d="M 90 115 Q 120 95 150 115 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><g transform="translate(15, 25)"><path d="M 30 10 C 30 10 45 35 45 45 C 45 53 38 60 30 60 C 22 60 15 53 15 45 C 15 35 30 10 30 10 Z" fill="#38bdf8"/><text x="30" y="73" fill="#0284c7" font-size="9" font-weight="bold" text-anchor="middle">① 물 더 넣기</text></g><text x="65" y="70" fill="#f59e0b" font-size="20" font-weight="extrabold">+</text><g transform="translate(180, 25)"><rect x="22" y="10" width="8" height="40" rx="4" fill="#ffffff" stroke="#ef4444" stroke-width="2"/><circle cx="26" cy="50" r="8" fill="#ef4444"/><rect x="24" y="25" width="4" height="25" fill="#ef4444"/><text x="26" y="73" fill="#dc2626" font-size="9" font-weight="bold" text-anchor="middle">② 온도 높이기</text></g></svg>`,
+                options: [
+                    { text: "O (맞다)", isCorrect: true },
+                    { text: "X (틀리다)", isCorrect: false }
+                ],
+                explanation: "용질이 가득 녹아 더 이상 녹지 않을 때 **물(용매)을 더 넣거나 물의 온도를 높여주면** 소금을 추가로 더 녹일 수 있습니다."
+            },
+            {
+                id: 10,
+                category: "생활 속 과학",
+                type: "mcq",
+                question: "다음 중 우리 생활에서 '용해'와 '용액'의 원리를 활용한 사례가 **아닌** 것은 무엇일까요?",
+                hint: "물에 녹아 섞이는 것이 아니라 단순히 씻겨 나가는 것은 용해가 아니에요!",
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[220px] h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg"><g transform="translate(20, 15)"><rect x="10" y="10" width="65" height="85" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="3"/><rect x="13" y="30" width="59" height="62" rx="4" fill="#fb923c" opacity="0.6"/><path d="M 50 5 L 40 45 L 35 55" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" fill="none"/><text x="42" y="110" fill="#ea580c" font-size="10" font-weight="bold" text-anchor="middle">주스 타기 (용해⭕)</text></g><g transform="translate(135, 15)"><path d="M 40 5 L 40 20 L 30 20" stroke="#64748b" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M 30 20 L 30 50" stroke="#38bdf8" stroke-width="4" stroke-dasharray="3 3"/><circle cx="30" cy="65" r="16" fill="#ef4444"/><path d="M 30 49 Q 32 45 35 46" stroke="#15803d" stroke-width="2" fill="none"/><text x="40" y="110" fill="#dc2626" font-size="10" font-weight="bold" text-anchor="middle">사과 씻기 (용해❌)</text></g></svg>`,
+                options: [
+                    { text: "흐르는 물에 손이나 과일을 씻는 것", isCorrect: true },
+                    { text: "따뜻한 물에 가루주스를 타서 마시는 것", isCorrect: false },
+                    { text: "국에 간장이나 소금을 넣어 간을 맞추는 것", isCorrect: false },
+                    { text: "물에 기침약 가루나 영양제를 녹여 먹는 것", isCorrect: false }
+                ],
+                explanation: "손이나 과일을 씻는 것은 표면의 이물질을 씻어내는 물리학적 세척일 뿐 손이 물에 녹는 것이 아닙니다. 가루주스, 소금 간맞추기, 약 녹이기가 용해의 예입니다."
+            }
+        ];
+
+        let currentQIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let userAnswers = [];
+        let isAnswered = false;
+
+        function startQuiz() {
+            playSound('click');
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+
+            currentQIndex = 0;
+            score = 0;
+            streak = 0;
+            userAnswers = [];
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            const q = quizData[currentQIndex];
+
+            // Update Headers
+            document.getElementById('currentQNum').innerText = currentQIndex + 1;
+            document.getElementById('questionCategory').innerText = q.category;
+            document.getElementById('questionText').innerText = `Q${q.id}. ${q.question}`;
+            document.getElementById('streakCount').innerText = streak;
+            document.getElementById('scoreDisplay').innerText = score;
+
+            // Render Experiment Illustration
+            const imgContainer = document.getElementById('experimentImageContainer');
+            if (q.svg) {
+                imgContainer.innerHTML = q.svg;
+                imgContainer.classList.remove('hidden');
+            } else {
+                imgContainer.classList.add('hidden');
+            }
+
+            // Progress Bar Animation
+            const progressPercent = ((currentQIndex + 1) / quizData.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+            // Hint Box Handling
+            const hintBox = document.getElementById('hintBox');
+            const hintContent = document.getElementById('hintContent');
+            if (q.hint) {
+                document.getElementById('hintText').innerText = q.hint;
+                hintBox.classList.remove('hidden');
+                hintContent.classList.add('hidden');
+            } else {
+                hintBox.classList.add('hidden');
+            }
+
+            // Hide feedback and next button
+            document.getElementById('feedbackBox').classList.add('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+
+            // Render Options
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            if (q.type === 'ox') {
+                container.className = "grid grid-cols-2 gap-4 mb-6";
+            } else {
+                container.className = "grid grid-cols-1 gap-3 mb-6";
+            }
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full p-4 rounded-2xl border-2 border-slate-200/80 bg-white/90 hover:border-brand-400 hover:bg-brand-50/50 text-left text-sm md:text-base font-bold text-slate-700 flex items-center justify-between shadow-sm btn-bounce`;
+                btn.onmouseenter = () => playSound('hover');
+
+                let labelMarkup = `<span class="w-7 h-7 rounded-lg bg-slate-100 border border-slate-200 text-slate-500 font-extrabold text-xs flex items-center justify-center mr-3">${idx + 1}</span>`;
+                if (q.type === 'ox') {
+                    labelMarkup = opt.text.includes('O') 
+                        ? `<span class="text-3xl font-black text-blue-500 mr-2">O</span>` 
+                        : `<span class="text-3xl font-black text-rose-500 mr-2">X</span>`;
+                }
+
+                btn.innerHTML = `
+                    <div class="flex items-center">
+                        ${labelMarkup}
+                        <span>${opt.text}</span>
+                    </div>
+                    <i class="fa-regular fa-circle text-slate-300 opt-check-icon text-lg"></i>
+                `;
+
+                btn.onclick = () => selectOption(idx, q);
+                container.appendChild(btn);
+            });
+        }
+
+        function toggleHint() {
+            playSound('click');
+            const hintContent = document.getElementById('hintContent');
+            hintContent.classList.toggle('hidden');
+        }
+
+        function selectOption(selectedIndex, question) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const selectedOpt = question.options[selectedIndex];
+            const isCorrect = selectedOpt.isCorrect;
+            const optionBtns = document.querySelectorAll('#optionsContainer button');
+
+            // Store user performance
+            userAnswers.push({
+                questionId: question.id,
+                questionText: question.question,
+                selectedText: selectedOpt.text,
+                isCorrect: isCorrect,
+                correctText: question.options.find(o => o.isCorrect).text,
+                explanation: question.explanation
+            });
+
+            // Highlight buttons
+            optionBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('btn-bounce', 'hover:border-brand-400', 'hover:bg-brand-50/50');
+
+                if (question.options[idx].isCorrect) {
+                    btn.className += " border-emerald-500 bg-emerald-50/90 text-emerald-900 shadow-md";
+                    btn.querySelector('.opt-check-icon').className = "fa-solid fa-circle-check text-emerald-500 text-xl";
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.className += " border-rose-400 bg-rose-50/90 text-rose-900 shadow-md";
+                    btn.querySelector('.opt-check-icon').className = "fa-solid fa-circle-xmark text-rose-500 text-xl";
+                } else {
+                    btn.classList.add('opacity-45');
+                }
+            });
+
+            // Feedback Box & Sound
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const explanationText = document.getElementById('explanationText');
+
+            if (isCorrect) {
+                playSound('correct');
+                streak++;
+                const bonus = streak > 1 ? 2 : 0;
+                score += (10 + bonus);
+
+                feedbackBox.className = "rounded-2xl p-4 mb-5 border border-emerald-200 bg-emerald-50/90 animate-pop";
+                feedbackTitle.className = "font-bold text-emerald-800 text-base mb-1 flex items-center gap-2";
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-xl"></i> 정답입니다! ${bonus > 0 ? `<span class="text-xs bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full">+${bonus}점 콤보 보너스!</span>` : ''}`;
+            } else {
+                playSound('wrong');
+                streak = 0;
+
+                feedbackBox.className = "rounded-2xl p-4 mb-5 border border-rose-200 bg-rose-50/90 animate-pop";
+                feedbackTitle.className = "font-bold text-rose-800 text-base mb-1 flex items-center gap-2";
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 text-xl"></i> 아쉬워요! 오답입니다.`;
+            }
+
+            // Bold styling in explanations
+            explanationText.innerHTML = question.explanation.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+            feedbackBox.classList.remove('hidden');
+            document.getElementById('nextBtn').classList.remove('hidden');
+            document.getElementById('streakCount').innerText = streak;
+            document.getElementById('scoreDisplay').innerText = score;
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            currentQIndex++;
+            if (currentQIndex < quizData.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            playSound('complete');
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            const correctCount = userAnswers.filter(a => a.isCorrect).length;
+            const finalScoreVal = Math.round((correctCount / quizData.length) * 100);
+
+            document.getElementById('finalScore').innerText = score;
+            document.getElementById('correctCount').innerText = correctCount;
+
+            // Star Rating
+            const starContainer = document.getElementById('starRating');
+            starContainer.innerHTML = '';
+            let stars = 3;
+            if (correctCount < 5) stars = 1;
+            else if (correctCount < 8) stars = 2;
+
+            for (let i = 0; i < 3; i++) {
+                if (i < stars) {
+                    starContainer.innerHTML += `<i class="fa-solid fa-star text-amber-400 text-3xl animate-pop" style="animation-delay: ${i*0.15}s"></i>`;
+                } else {
+                    starContainer.innerHTML += `<i class="fa-regular fa-star text-slate-300 text-3xl"></i>`;
+                }
+            }
+
+            // Mascot & Encouragement message
+            const emojiElem = document.getElementById('resultEmoji');
+            const titleElem = document.getElementById('resultTitle');
+            const subElem = document.getElementById('resultSubtitle');
+
+            if (correctCount === 10) {
+                emojiElem.innerText = "🏆";
+                titleElem.innerText = "완벽해요! 용액 탐구 마스터!";
+                subElem.innerText = "용해와 용액 단원을 100% 완벽하게 이해했군요!";
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            } else if (correctCount >= 7) {
+                emojiElem.innerText = "🧪";
+                titleElem.innerText = "대단해요! 훌륭한 어린이 과학자!";
+                subElem.innerText = "조금만 더 복습하면 만점도 문제없어요!";
+                confetti({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
+            } else {
+                emojiElem.innerText = "🔍";
+                titleElem.innerText = "좋은 시도예요! 차근차근 다시 해봐요!";
+                subElem.innerText = "아래 오답노트를 확인하고 다시 도전해 볼까요?";
+            }
+
+            buildReviewList();
+        }
+
+        function buildReviewList() {
+            const container = document.getElementById('reviewContainer');
+            container.innerHTML = '';
+
+            userAnswers.forEach((ans, idx) => {
+                const item = document.createElement('div');
+                item.className = `p-3.5 rounded-2xl border text-xs leading-relaxed ${
+                    ans.isCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'
+                }`;
+
+                item.innerHTML = `
+                    <div class="font-bold text-slate-800 mb-1 flex items-center justify-between">
+                        <span>Q${ans.questionId}. ${ans.questionText}</span>
+                        ${ans.isCorrect 
+                            ? '<span class="text-emerald-600 font-extrabold flex items-center gap-1"><i class="fa-solid fa-check"></i> 정답</span>' 
+                            : '<span class="text-rose-600 font-extrabold flex items-center gap-1"><i class="fa-solid fa-xmark"></i> 오답</span>'}
+                    </div>
+                    <div class="text-slate-600 mb-1">
+                        내가 선택한 답: <span class="font-bold ${ans.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${ans.selectedText}</span>
+                        ${!ans.isCorrect ? ` | <span class="text-emerald-700 font-bold">올바른 정답: ${ans.correctText}</span>` : ''}
+                    </div>
+                    <div class="text-slate-600 bg-white/80 p-2.5 rounded-xl border border-slate-100 mt-1">
+                        💡 ${ans.explanation.replace(/\*\*(.*?)\*\*/g, '$1')}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function toggleReviewModal() {
+            playSound('click');
+            const container = document.getElementById('reviewContainer');
+            const icon = document.getElementById('reviewChevron');
+            if (container.classList.contains('hidden')) {
+                container.classList.remove('hidden');
+                icon.className = 'fa-solid fa-chevron-up text-slate-400';
+            } else {
+                container.classList.add('hidden');
+                icon.className = 'fa-solid fa-chevron-down text-slate-400';
+            }
+        }
+
+        function resetQuiz() {
+            startQuiz();
+        }
+
+        window.onload = function() {
+            console.log("용해와 용액 탐구실 Ready!");
+        };
+    </script>
+</body>
+</html>
